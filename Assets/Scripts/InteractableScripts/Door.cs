@@ -40,7 +40,7 @@ public class Door : MonoBehaviour, IPOI
             "Rooms",
             loadedAsset =>
             {
-                Debug.Log($"Loaded Asset: {loadedAsset.name}");
+                // Debug.Log($"Loaded Asset: {loadedAsset.name}");
             }
         );
         _loadHandle.Completed += OnAllAssetsLoaded;
@@ -126,7 +126,7 @@ public class Door : MonoBehaviour, IPOI
 
         // place it
 
-        // place a preset over where the door was
+        Debug.Log($"There are {gameManager.registry.exteriorExits()} exterior doors");
 
         // clear the door
         Destroy(gameObject);
@@ -137,11 +137,11 @@ public class Door : MonoBehaviour, IPOI
         if( handle.Status == AsyncOperationStatus.Succeeded )
         {
             rooms = handle.Result;
-            Debug.Log($"Loaded {rooms.Count} assets.");
+            // Debug.Log($"Loaded {rooms.Count} assets.");
         }
         else
         {
-            Debug.Log("Failed to load assets.");
+            // Debug.Log("Failed to load assets.");
         }
     }
 
