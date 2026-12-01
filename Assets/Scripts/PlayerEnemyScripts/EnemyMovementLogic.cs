@@ -32,7 +32,7 @@ public class EnemyMovementLogic : MonoBehaviour
         if( containsPlayer )
         {
             // here, we get the player's script
-            PlayerController player = GameObject.Find("Player (Placeholder)").GetComponent<PlayerController>();
+            PlayerController player = GameObject.Find("Mordue").GetComponent<PlayerController>();
 
             // check to see if the attack crits
             float critCheck = UnityEngine.Random.Range(0f, 1f);
@@ -41,13 +41,34 @@ public class EnemyMovementLogic : MonoBehaviour
 
             // deal damage to the player
             player.hp = Mathf.Max(0, player.hp - damage);
-            Debug.Log($"Attacked Player! Player HP: {player.hp} / {player.maxhp}");
+            // Debug.Log($"Attacked Player! Player HP: {player.hp} / {player.maxhp}");
 
             // update the hp bar
             enemy.gameManager.hud.playerHealth.value = player.hp;
             enemy.gameManager.hud.playerHealthNumber.SetText($"{player.hp} / {player.maxhp}");
 
             // insert fail/reset script here
+            Vector3Int direction = targetTile - Vector3Int.FloorToInt(transform.position);
+            Vector2Int move = new Vector2Int(direction.x, direction.y);
+            switch ((move.x, move.y))
+            {
+                case (0, 1):
+                    player.animManager.Damage(animationDirection.South);
+                    break;
+                case (1, 0):
+                    player.animManager.Damage(animationDirection.West);
+                    break;
+                case (0, -1):
+                    player.animManager.Damage(animationDirection.North);
+                    break;
+                case (-1, 0):
+                    player.animManager.Damage(animationDirection.East);
+                    break;
+            }
+            if( player.hp <= 0 )
+            {
+                player.animManager.Defeat();
+            }
         }
     }
 

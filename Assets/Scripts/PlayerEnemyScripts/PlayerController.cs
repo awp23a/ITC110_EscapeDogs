@@ -41,11 +41,19 @@ public class PlayerController : MonoBehaviour
     {
         if( hp <= 0 )
         {
+            animManager.Defeat();
             // call the lose function here
         }
 
         // repeated condition we've checked: is the player sprite close to the player's position
-        bool inPosition = Vector3.Distance(transform.position, logicPoint.position) <= 0.5f;
+        bool inPosition = Vector3.Distance(transform.position, logicPoint.position) <= 0.05f;
+        if(inPosition)
+        {
+            animManager.WalkingN = false;
+            animManager.WalkingE = false;
+            animManager.WalkingS = false;
+            animManager.WalkingW = false;
+        }
 
         // check for wait first
         if( gameManager.IsPlayerTurn()  && playerWait.action.WasPressedThisFrame() && inPosition )
@@ -89,6 +97,23 @@ public class PlayerController : MonoBehaviour
             switch( gameManager.gridManager.grid[targetTile].thingOnTile )
             {
                 case Things.Nothing:
+                    // animation handler will handle the animation
+                    switch((move.x, move.y))
+                    {
+                        case (0,1):
+                            animManager.WalkingN = true;
+                            break;
+                        case (1, 0):
+                            animManager.WalkingE = true;
+                            break;
+                        case (0, -1):
+                            animManager.WalkingS = true;
+                            break;
+                        case (-1, 0):
+                            animManager.WalkingW = true;
+                            break;
+                    }
+                    
                     // update the things on the tiles we're moving between
                     Vector3Int oldTile = Vector3Int.FloorToInt(logicPoint.position);
 
@@ -118,6 +143,22 @@ public class PlayerController : MonoBehaviour
                     break;
                 case Things.Enemy:
                     Attack(targetTile);
+                    
+                    switch ((move.x, move.y))
+                    {
+                        case (0, 1):
+                            animManager.Attack(animationDirection.North);
+                            break;
+                        case (1, 0):
+                            animManager.Attack(animationDirection.East);
+                            break;
+                        case (0, -1):
+                            animManager.Attack(animationDirection.South);
+                            break;
+                        case (-1, 0):
+                            animManager.Attack(animationDirection.West);
+                            break;
+                    }
                     // Debug.Log("Player chose to attack; starting enemy turn");
                     gameManager.StartEnemyTurn();
                     break;
@@ -163,7 +204,7 @@ public class PlayerController : MonoBehaviour
         // deal damage to the enemy
         target.hp = Mathf.Max(0, target.hp - damage);
         target.HealthBar.value = target.hp;
-        Debug.Log($"Attacked Enemy! Enemy HP: {target.hp} / {target.maxhp}");
+        // Debug.Log($"Attacked Enemy! Enemy HP: {target.hp} / {target.maxhp}");
 
         // if we did enough damage to kill the enemy, destroy it
         if ( target.hp <= 0)
