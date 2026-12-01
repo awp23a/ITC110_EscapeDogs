@@ -162,6 +162,7 @@ public class PlayerController : MonoBehaviour
 
         // deal damage to the enemy
         target.hp = Mathf.Max(0, target.hp - damage);
+        target.HealthBar.value = target.hp;
         Debug.Log($"Attacked Enemy! Enemy HP: {target.hp} / {target.maxhp}");
 
         // if we did enough damage to kill the enemy, destroy it

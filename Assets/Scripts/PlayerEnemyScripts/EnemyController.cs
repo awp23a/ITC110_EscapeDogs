@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 public enum EnemyLogic
 {
@@ -27,6 +28,7 @@ public class EnemyController : MonoBehaviour, IEnemyTurn
     Vector3Int plannedMove = Vector3Int.zero;
     public Vector3Int GridPosition{ get; set; }
     public EnemyLogic logic;
+    public Slider HealthBar;
     
     // ATTACK / DEFENSE DATA
     // INT values are actual values
@@ -111,6 +113,10 @@ public class EnemyController : MonoBehaviour, IEnemyTurn
             default:
                 break;
         }
+
+        HealthBar.maxValue = maxhp;
+        HealthBar.minValue = 0;
+        HealthBar.value = HealthBar.maxValue;
     }
 
     // Update is called once per frame
@@ -119,7 +125,7 @@ public class EnemyController : MonoBehaviour, IEnemyTurn
         transform.position = Vector3.MoveTowards(transform.position, logicPoint.position, moveSpeed * Time.deltaTime);
     }
 
-    private void OnDestroy()
+    private void OnDestroy()    
     {
         if (gameManager != null && gameManager.gridManager != null)
         {

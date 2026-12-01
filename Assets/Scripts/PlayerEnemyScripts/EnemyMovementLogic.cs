@@ -43,6 +43,10 @@ public class EnemyMovementLogic : MonoBehaviour
             player.hp = Mathf.Max(0, player.hp - damage);
             Debug.Log($"Attacked Player! Player HP: {player.hp} / {player.maxhp}");
 
+            // update the hp bar
+            enemy.gameManager.hud.playerHealth.value = player.hp;
+            enemy.gameManager.hud.playerHealthNumber.SetText($"{player.hp} / {player.maxhp}");
+
             // insert fail/reset script here
         }
     }
