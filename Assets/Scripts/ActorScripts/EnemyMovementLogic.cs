@@ -27,6 +27,7 @@ public class EnemyMovementLogic : MonoBehaviour
         Tile attackedTile = enemy.gameManager.gridManager.grid[targetTile];
         bool containsPlayer = attackedTile.thingOnTile is Things.Player;
 
+
         // if there is a player on the tile, attack
         // we can use the same random in the initial condition if we add dodge
         if( containsPlayer )
@@ -70,6 +71,8 @@ public class EnemyMovementLogic : MonoBehaviour
                 player.animManager.Defeat();
             }
         }
+
+        enemy.animManager.Attack();
     }
 
     // MOVEMENT PLANNING
@@ -126,14 +129,15 @@ public class EnemyMovementLogic : MonoBehaviour
         if (enemy.gameManager.gridManager.grid[pos + move].thingOnTile is Things.Player)
         {
             plannedAction = PlannedAction.Attack;
+            enemy.animManager.Ready();
             // Debug.Log($"Enemy plans to attack in direction {move}");
         }
 
-        Debug.Log(
+        /*Debug.Log(
            $"Enemy selected move {move}, " +
            $"planned action {plannedAction}" + 
            $", Thing on target tile: {enemy.gameManager.gridManager.grid[pos + move].thingOnTile}"
-        );
+        );*/
 
         // when we exit, we have the best possible move for this logic stored in "move"
         return move;
@@ -236,6 +240,7 @@ public class EnemyMovementLogic : MonoBehaviour
         if (enemy.gameManager.gridManager.grid[pos + move].thingOnTile is Things.Player)
         {
             plannedAction = PlannedAction.Attack;
+            enemy.animManager.Ready();
             // Debug.Log($"Enemy plans to attack in direction {move}");
         }
 
@@ -326,7 +331,8 @@ public class EnemyMovementLogic : MonoBehaviour
             if (enemy.gameManager.gridManager.grid[pos + move].thingOnTile is Things.Player)
             {
                 plannedAction = PlannedAction.Attack;
-                Debug.Log($"Enemy plans to attack in direction {move}");
+                enemy.animManager.Ready();
+                // Debug.Log($"Enemy plans to attack in direction {move}");
             }
         }
 
@@ -406,6 +412,7 @@ public class EnemyMovementLogic : MonoBehaviour
         if (enemy.gameManager.gridManager.grid[pos + move].thingOnTile is Things.Player)
         {
             plannedAction = PlannedAction.Attack;
+            enemy.animManager.Ready();
             // Debug.Log($"Enemy plans to attack in direction {move}");
         }
 
@@ -586,6 +593,7 @@ public class EnemyMovementLogic : MonoBehaviour
         if (enemy.gameManager.gridManager.grid[pos + move].thingOnTile is Things.Player)
         {
             plannedAction = PlannedAction.Attack;
+
             // Debug.Log($"Enemy plans to attack in direction {move}");
         }
 

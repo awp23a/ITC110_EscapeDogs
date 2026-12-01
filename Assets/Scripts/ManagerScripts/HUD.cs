@@ -4,6 +4,8 @@ using UnityEngine.UI;
 
 public class HUD : MonoBehaviour
 {
+    public Image bandageUnused;
+    public Image bandageUsed;
     public Slider playerHealth;
     public TextMeshProUGUI playerHealthNumber;
     public GameManager gm;

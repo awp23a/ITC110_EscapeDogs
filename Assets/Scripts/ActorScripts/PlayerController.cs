@@ -1,4 +1,4 @@
-using Unity.VisualScripting;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,6 +12,7 @@ public class PlayerController : MonoBehaviour
     // INPUT SCHEMES
     public InputActionReference playerMove;
     public InputActionReference playerWait;
+    public InputActionReference playerHeal;
 
     // OTHER VARIABLES
     public float moveSpeed = 5f;    // adjust this to change how fast the sprite moves to its logic point
@@ -26,7 +27,8 @@ public class PlayerController : MonoBehaviour
     public int atk = 50;
     public float critChance = 0.01f;
     public float critMult = 1.5f;
-    public float healPercent = 1.00f;
+    public float healPercent = 0.10f;
+    public bool canHeal = true;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -39,7 +41,7 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if( hp <= 0 )
+        if (hp <= 0)
         {
             animManager.Defeat();
             // call the lose function here
@@ -47,7 +49,7 @@ public class PlayerController : MonoBehaviour
 
         // repeated condition we've checked: is the player sprite close to the player's position
         bool inPosition = Vector3.Distance(transform.position, logicPoint.position) <= 0.05f;
-        if(inPosition)
+        if (inPosition)
         {
             animManager.WalkingN = false;
             animManager.WalkingE = false;
@@ -55,17 +57,28 @@ public class PlayerController : MonoBehaviour
             animManager.WalkingW = false;
         }
 
-        // check for wait first
-        if( gameManager.IsPlayerTurn()  && playerWait.action.WasPressedThisFrame() && inPosition )
+        // check for wait or heal first
+        if(gameManager.IsPlayerTurn() && playerWait.action.WasPressedThisFrame() && inPosition)
         {
             // player's turn and they want to wait
             // Debug.Log("Player chose to wait; starting enemy turn");
             gameManager.StartEnemyTurn();
         }
+        if( gameManager.IsPlayerTurn() && playerHeal.action.WasPressedThisFrame() && inPosition && canHeal )
+        {
+            canHeal = false;
+            hp += (int)(healPercent * maxhp);
+            animManager.Healing();
+            gameManager.StartEnemyTurn();
+            gameManager.hud.playerHealth.value = hp;
+            gameManager.hud.playerHealthNumber.SetText($"{hp} / {maxhp}");
+            gameManager.hud.bandageUnused.gameObject.SetActive(false);
+            gameManager.hud.bandageUsed.gameObject.SetActive(true);
+        }
 
         // if we didn't wait, then check to see if we moved
         Vector2Int moveDirection = Vector2Int.FloorToInt(playerMove.action.ReadValue<Vector2>());
-        if( gameManager.IsPlayerTurn() && moveDirection != Vector2Int.zero && inPosition )
+        if (gameManager.IsPlayerTurn() && moveDirection != Vector2Int.zero && inPosition)
         {
             gameManager.WaitForAction();
             Move(moveDirection);
@@ -80,7 +93,7 @@ public class PlayerController : MonoBehaviour
     {
         // Debug.Log($"Movement was {move}");
         // normalize movement to one orthogonal direction
-        if( move.x != 0 )
+        if (move.x != 0)
         {
             move.y = 0;
         }
@@ -90,17 +103,17 @@ public class PlayerController : MonoBehaviour
         Vector3Int targetTile = Vector3Int.FloorToInt(logicPoint.position + new Vector3(move.x, move.y, 0));
         // Debug.Log($"targetTile is {targetTile}; thing on targetTile is {gameManager.gridManager.grid[targetTile].thingOnTile}");
 
-        if( gameManager.gridManager.grid.ContainsKey(targetTile) )
+        if (gameManager.gridManager.grid.ContainsKey(targetTile))
         {
             // Debug.Log("Inside the condition (BAD)");
             // Debug.Log($"Thing on target tile {targetTile} is {gameManager.gridManager.grid[targetTile].thingOnTile}");
-            switch( gameManager.gridManager.grid[targetTile].thingOnTile )
+            switch (gameManager.gridManager.grid[targetTile].thingOnTile)
             {
                 case Things.Nothing:
                     // animation handler will handle the animation
-                    switch((move.x, move.y))
+                    switch ((move.x, move.y))
                     {
-                        case (0,1):
+                        case (0, 1):
                             animManager.WalkingN = true;
                             break;
                         case (1, 0):
@@ -113,7 +126,7 @@ public class PlayerController : MonoBehaviour
                             animManager.WalkingW = true;
                             break;
                     }
-                    
+
                     // update the things on the tiles we're moving between
                     Vector3Int oldTile = Vector3Int.FloorToInt(logicPoint.position);
 
@@ -142,8 +155,8 @@ public class PlayerController : MonoBehaviour
                     gameManager.StartEnemyTurn();
                     break;
                 case Things.Enemy:
-                    Attack(targetTile);
-                    
+                    StartCoroutine(Attack(targetTile));
+
                     switch ((move.x, move.y))
                     {
                         case (0, 1):
@@ -183,33 +196,43 @@ public class PlayerController : MonoBehaviour
     }
 
     // Attack Function
-    private void Attack(Vector3Int targetTile)
+    private IEnumerator Attack(Vector3Int targetTile)
     {
         // we only call this if the tile exists, and there is an enemy on it
         IEnemyTurn enemyScript = gameManager.registry.GetEnemyAtPosition(targetTile);
 
-        if( enemyScript == null )
+        if (enemyScript == null)
         {
-            return;
+            yield return null;
         }
 
         GameObject enemy = ((MonoBehaviour)enemyScript).gameObject;
-        EnemyController target =  enemy.GetComponent<EnemyController>();
+        EnemyController target = enemy.GetComponent<EnemyController>();
 
         // check to see if the attack crits
-        float critCheck = Random.Range(0f,1f);
+        float critCheck = Random.Range(0f, 1f);
         bool crit = critCheck < critChance;
         int damage = crit ? (int)(critMult * atk) : atk;
 
+        target.animManager.Damage();
         // deal damage to the enemy
         target.hp = Mathf.Max(0, target.hp - damage);
         target.HealthBar.value = target.hp;
         // Debug.Log($"Attacked Enemy! Enemy HP: {target.hp} / {target.maxhp}");
 
         // if we did enough damage to kill the enemy, destroy it
-        if ( target.hp <= 0)
+        if (target.hp <= 0)
         {
+            target.animManager.Defeat();
+            canHeal = true;
+            gameManager.hud.bandageUnused.gameObject.SetActive(true);
+            gameManager.hud.bandageUsed.gameObject.SetActive(false);
+            yield return new WaitForSeconds(1);
             Destroy(enemy);
+        }
+        else
+        {
+            yield return null;
         }
     }
 }
