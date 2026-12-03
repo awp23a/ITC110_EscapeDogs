@@ -67,7 +67,7 @@ public class PlayerController : MonoBehaviour
         if( gameManager.IsPlayerTurn() && playerHeal.action.WasPressedThisFrame() && inPosition && canHeal )
         {
             canHeal = false;
-            hp += (int)(healPercent * maxhp);
+            hp = (hp + (int)(healPercent * maxhp)) > maxhp ? maxhp : hp + (int)(healPercent * maxhp);
             animManager.Healing();
             gameManager.StartEnemyTurn();
             gameManager.hud.playerHealth.value = hp;
