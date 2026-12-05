@@ -192,7 +192,7 @@ public class Registry : MonoBehaviour
                 Vector2Int check = er + direction;
                 potentialRoom = potentialRoom || (rooms.ContainsKey(check) && rooms[check][door]);
 
-                Debug.Log($"Checking Room {check}, Door [{door}]\nContains {check}? {rooms.ContainsKey(check)}\nDoorExists? {rooms.ContainsKey(check) && rooms[check][door]}");
+                // Debug.Log($"Checking Room {check}, Door [{door}]\nContains {check}? {rooms.ContainsKey(check)}\nDoorExists? {rooms.ContainsKey(check) && rooms[check][door]}");
             }
 
             count = potentialRoom ? count + 1 : count;
@@ -215,8 +215,8 @@ public class Registry : MonoBehaviour
         // booleans correspond to N, E, S, W
         bool[] startRoomExits = new bool[] { true, true, false, true };
         rooms.Add(new Vector2Int(0, 0), startRoomExits);
-        Debug.Log($"There are {exteriorExits()} exterior doors");
-        Debug.Log($"Contains (0,0): {rooms.ContainsKey(new Vector2Int(0,0))}");
+        // Debug.Log($"There are {exteriorExits()} exterior doors");
+        // Debug.Log($"Contains (0,0): {rooms.ContainsKey(new Vector2Int(0,0))}");
         gameManager = GetComponent<GameManager>();
         StartCoroutine(InitialEnemyPhase());
     }

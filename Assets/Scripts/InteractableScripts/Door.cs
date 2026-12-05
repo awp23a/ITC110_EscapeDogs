@@ -5,6 +5,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine;
 using System.Runtime.CompilerServices;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using Unity.VisualScripting;
 
 public enum Direction
 {
@@ -82,6 +83,70 @@ public class Door : MonoBehaviour, IPOI
         if ( !gameManager.registry.rooms.ContainsKey(placeRoomPos) )
         {
             int randomRoomNum = UnityEngine.Random.Range(0, rooms.Count);
+
+            // while the room doesn't fit the required specifications, keep randomizing
+            // spec 1: the doors fit the surrounding doors
+            // spec 2: if this is the last "open" tile, then it must have one door in addition to spec 1
+            // spec 3: boss room clause
+            bool[] tmpExits = { false, false, false, false };
+            
+            gameManager.registry.rooms.Add(placeRoomPos, tmpExits);
+
+            // now the the room is placed, call the update function, treating it as if it has no doors
+            // if it's 0, then force a door
+            Vector2Int[] Directions =
+            {
+                Vector2Int.up,
+                Vector2Int.right,
+                Vector2Int.down,
+                Vector2Int.left
+            };
+            
+            bool forceDoor = gameManager.registry.exteriorExits() == 0;
+
+            tmpExits = rooms[randomRoomNum].GetComponent<GridMergeScript>().exits;
+            bool matchN = !gameManager.registry.rooms.ContainsKey(placeRoomPos + Vector2Int.up) || ( tmpExits[0] == gameManager.registry.rooms[placeRoomPos + Vector2Int.up][2] );
+            bool matchE = !gameManager.registry.rooms.ContainsKey(placeRoomPos + Vector2Int.right) || ( tmpExits[0] == gameManager.registry.rooms[placeRoomPos + Vector2Int.right][3] );
+            bool matchS = !gameManager.registry.rooms.ContainsKey(placeRoomPos + Vector2Int.down) || ( tmpExits[0] == gameManager.registry.rooms[placeRoomPos + Vector2Int.down][0] );
+            bool matchW = !gameManager.registry.rooms.ContainsKey(placeRoomPos + Vector2Int.left) || ( tmpExits[0] == gameManager.registry.rooms[placeRoomPos + Vector2Int.left][1] );
+            int tmpExitCounts = 0;
+            int surroundRooms = 0;
+
+            foreach( Vector2Int direction in Directions )
+            {
+                if( gameManager.registry.rooms.ContainsKey(placeRoomPos + direction))
+                    surroundRooms++;
+            }
+            foreach(bool direction in tmpExits)
+            {
+                if ( direction )
+                    tmpExitCounts++;
+            }
+
+            Debug.Log($"Necessary Exits: {surroundRooms}; Random Exits: {4 - surroundRooms}; Picked Room Exits: {tmpExitCounts}");
+
+            while ( !(matchN && matchE && matchS && matchW) && ( ( forceDoor && tmpExitCounts > surroundRooms ) || ( !forceDoor && tmpExitCounts >= surroundRooms ) ) )
+            {
+                // if we're in this loop, then the room doesn't fit; re-randomize
+                randomRoomNum = UnityEngine.Random.Range(0, rooms.Count);
+
+                // recalculate everything that was based on the random room selected
+                tmpExits = rooms[randomRoomNum].GetComponent<GridMergeScript>().exits;
+                matchN = !gameManager.registry.rooms.ContainsKey(placeRoomPos + Vector2Int.up) || (tmpExits[0] == gameManager.registry.rooms[placeRoomPos + Vector2Int.up][2]);
+                matchE = !gameManager.registry.rooms.ContainsKey(placeRoomPos + Vector2Int.right) || (tmpExits[0] == gameManager.registry.rooms[placeRoomPos + Vector2Int.right][3]);
+                matchS = !gameManager.registry.rooms.ContainsKey(placeRoomPos + Vector2Int.down) || (tmpExits[0] == gameManager.registry.rooms[placeRoomPos + Vector2Int.down][0]);
+                matchW = !gameManager.registry.rooms.ContainsKey(placeRoomPos + Vector2Int.left) || (tmpExits[0] == gameManager.registry.rooms[placeRoomPos + Vector2Int.left][1]);
+                tmpExitCounts = 0;
+
+                foreach (bool direction in tmpExits)
+                {
+                    if (direction)
+                        tmpExitCounts++;
+                }
+            }
+
+            // once we're out of the loop, instantiate the room we picked
+
             GameObject newRoom = Instantiate(rooms[randomRoomNum], 16 * (new Vector3(roomPos.x,roomPos.y,0) + new Vector3(doorExit.x,doorExit.y,0)), transform.rotation);
             GridMergeScript retrieve = newRoom.GetComponent<GridMergeScript>();
 
@@ -103,30 +168,12 @@ public class Door : MonoBehaviour, IPOI
 
             retrieve.placeRoomPos = placeRoomPos;
 
-            gameManager.registry.rooms.Add(placeRoomPos, retrieve.exits);            
+            gameManager.registry.rooms[placeRoomPos] = retrieve.exits;
         }
 
         // place the doorUpdate to update the surrounding walls
         Instantiate(doorUpdate, transform.position, transform.rotation);
 
-        // Test Code - Always place a four-way room
-
-        /*
-         * N - exits[0]
-         * E - exits[1]
-         * S - exits[2]
-         * W - exits[3]
-        */
-        // 1. check each surrounding to make sure we match
-        // 2. for the ones that don't have a surrounding, randomize
-        // 3. if we have to place a door, make sure we do
-
-
-        // randomize through the presets that have the required doors
-
-        // place it
-
-        Debug.Log($"There are {gameManager.registry.exteriorExits()} exterior doors");
 
         // clear the door
         Destroy(gameObject);
