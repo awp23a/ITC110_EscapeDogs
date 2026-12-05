@@ -37,4 +37,19 @@ public class InventorySlot : MonoBehaviour, IDropHandler
         item = savedItem.GetComponent<InventoryItem>();
         item.slot = this;
     }
+
+    // on lose
+    public void OnLose()
+    {
+        // if the slot is one of the saved ones, then store the item in the overall save
+        if( savedSlot )
+        {
+
+        }
+        // otherwise, destroy it
+        else
+        {
+            Destroy(savedItem);
+        }
+    }
 }

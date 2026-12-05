@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [DefaultExecutionOrder(0)]
 public class PlayerController : MonoBehaviour
@@ -8,13 +9,17 @@ public class PlayerController : MonoBehaviour
     // SCRIPT REFERENCE
     public GameManager gameManager;  // GameManager - the script that links to everything else
     public CreatureAnimationManager animManager;    // AnimationManager - send commands to the animation manager to control sprite animation
+    public InventoryManager inventory;
 
     // INPUT SCHEMES
     public InputActionReference playerMove;
     public InputActionReference playerWait;
     public InputActionReference playerHeal;
+    public InputActionReference playerInventory;
+    public InputActionReference pauseMenu;
 
     // OTHER VARIABLES
+    bool isInInventory = false;
     public float moveSpeed = 5f;    // adjust this to change how fast the sprite moves to its logic point
     public Transform logicPoint;
 
@@ -48,6 +53,23 @@ public class PlayerController : MonoBehaviour
             // call the lose function here
         }
 
+        // see if we're trying to call the inventory; if so, toggle it
+        if( playerInventory.action.WasPressedThisFrame() || (pauseMenu.action.WasPressedThisFrame() && isInInventory) )
+        {
+            if( isInInventory )
+            {
+                isInInventory = false;
+                inventory.gameObject.GetComponent<Canvas>().enabled = false;
+                inventory.gameObject.GetComponent<GraphicRaycaster>().enabled = false;
+            }
+            else
+            {
+                isInInventory = true;
+                inventory.gameObject.GetComponent<Canvas>().enabled = true;
+                inventory.gameObject.GetComponent<GraphicRaycaster>().enabled = true;
+            }
+        }
+
         // repeated condition we've checked: is the player sprite close to the player's position
         bool inPosition = Vector3.Distance(transform.position, logicPoint.position) <= 0.05f;
         if (inPosition)
@@ -59,13 +81,13 @@ public class PlayerController : MonoBehaviour
         }
 
         // check for wait or heal first
-        if(gameManager.IsPlayerTurn() && playerWait.action.WasPressedThisFrame() && inPosition)
+        if( gameManager.IsPlayerTurn() && playerWait.action.WasPressedThisFrame() && inPosition && !isInInventory )
         {
             // player's turn and they want to wait
             // Debug.Log("Player chose to wait; starting enemy turn");
             gameManager.StartEnemyTurn();
         }
-        if( gameManager.IsPlayerTurn() && playerHeal.action.WasPressedThisFrame() && inPosition && canHeal )
+        if( gameManager.IsPlayerTurn() && playerHeal.action.WasPressedThisFrame() && inPosition && canHeal && !isInInventory )
         {
             canHeal = false;
             hp = (hp + (int)(healPercent * maxhp)) > maxhp ? maxhp : hp + (int)(healPercent * maxhp);
@@ -79,7 +101,7 @@ public class PlayerController : MonoBehaviour
 
         // if we didn't wait, then check to see if we moved
         Vector2Int moveDirection = Vector2Int.FloorToInt(playerMove.action.ReadValue<Vector2>());
-        if (gameManager.IsPlayerTurn() && moveDirection != Vector2Int.zero && inPosition)
+        if( gameManager.IsPlayerTurn() && moveDirection != Vector2Int.zero && inPosition && !isInInventory )
         {
             gameManager.WaitForAction();
             Move(moveDirection);
