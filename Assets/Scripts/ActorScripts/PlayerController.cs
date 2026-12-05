@@ -28,6 +28,7 @@ public class PlayerController : MonoBehaviour
     public float critChance = 0.01f;
     public float critMult = 1.5f;
     public float healPercent = 0.10f;
+    public float skipTurnChance = 0f;
     public bool canHeal = true;
 
 
