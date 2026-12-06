@@ -8792,7 +8792,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7048768559090373, guid: 8f53db76f0c90204f8446aff38765f21, type: 3}
       propertyPath: m_Name
-      value: NWES
+      value: StartingRoom (NEW)
       objectReference: {fileID: 0}
     - target: {fileID: 7048768559090373, guid: 8f53db76f0c90204f8446aff38765f21, type: 3}
       propertyPath: m_IsActive
@@ -38700,7 +38700,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7048768559090373, guid: 8f53db76f0c90204f8446aff38765f21, type: 3}
       propertyPath: m_Name
-      value: NWE
+      value: NEW
       objectReference: {fileID: 0}
     - target: {fileID: 7048768559090373, guid: 8f53db76f0c90204f8446aff38765f21, type: 3}
       propertyPath: m_IsActive

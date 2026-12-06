@@ -23,7 +23,7 @@ public class HUD : MonoBehaviour
 
     public void UpdateHealth()
     {
-        playerHealth.value = gm.player.hp;
+        playerHealth.value = gm.player.hp; 
         playerHealthNumber.SetText($"{gm.player.hp} / {gm.player.maxhp}");
     }
 }

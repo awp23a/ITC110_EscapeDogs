@@ -19,7 +19,7 @@ public class GameManager : MonoBehaviour
     public HUD hud;
     public PlayerController player;
 
-    TurnState currentTurn = TurnState.Enemy; // start with the turn being the enemy's turn, so they get a turn to plan their movements
+    public TurnState currentTurn = TurnState.Enemy; // start with the turn being the enemy's turn, so they get a turn to plan their movements
 
     public bool IsPlayerTurn()
     {

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class DogCollectible : MonoBehaviour, IPOI
 {
@@ -35,6 +36,12 @@ public class DogCollectible : MonoBehaviour, IPOI
         item.GetComponent<RectTransform>().position = new Vector3(550, 100, 0);
         item.GetComponent<InventoryItem>().setSpriteImage(savedImage);
         item.GetComponent<RectTransform>().localScale = new Vector3(1,1,1);
+
+        // open the inventory on collect
+        gameManager.player.isInInventory = true;
+        im.gameObject.GetComponent<Canvas>().enabled = true;
+        im.gameObject.GetComponent<GraphicRaycaster>().enabled = true;
+
         Destroy(gameObject);
     }
 

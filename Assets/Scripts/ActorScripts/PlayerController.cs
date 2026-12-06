@@ -1,6 +1,8 @@
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [DefaultExecutionOrder(0)]
@@ -10,6 +12,8 @@ public class PlayerController : MonoBehaviour
     public GameManager gameManager;  // GameManager - the script that links to everything else
     public CreatureAnimationManager animManager;    // AnimationManager - send commands to the animation manager to control sprite animation
     public InventoryManager inventory;
+    public PauseMenu pause;
+    public OptionsMenu options;
 
     // INPUT SCHEMES
     public InputActionReference playerMove;
@@ -19,7 +23,8 @@ public class PlayerController : MonoBehaviour
     public InputActionReference pauseMenu;
 
     // OTHER VARIABLES
-    bool isInInventory = false;
+    public bool isInInventory = false;
+    public bool isPaused = false;
     public float moveSpeed = 5f;    // adjust this to change how fast the sprite moves to its logic point
     public Transform logicPoint;
 
@@ -50,23 +55,47 @@ public class PlayerController : MonoBehaviour
         if (hp <= 0)
         {
             animManager.Defeat();
-            // call the lose function here
+        }
+        if( hp <= 0 && gameManager.IsPlayerTurn())
+        {
+            // trigger all objects in the items of the inventory
+            foreach( Transform child in inventory.gameObject.transform )
+            {
+                if( child.GetComponent<InventorySlot>() != null )
+                {
+                    child.GetComponent<InventorySlot>().OnLose();
+                }
+            }
+
+            // load the previous scene (the HUB)
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex - 1);
+        }
+
+        // see if we're trying to open the pause menu
+        if( pauseMenu.action.WasPressedThisFrame() && !isInInventory )
+        {
+            isPaused = !isPaused;
+            pause.gameObject.SetActive(isPaused);
+            options.gameObject.SetActive(false);
         }
 
         // see if we're trying to call the inventory; if so, toggle it
-        if( playerInventory.action.WasPressedThisFrame() || (pauseMenu.action.WasPressedThisFrame() && isInInventory) )
+        if ( playerInventory != null && !isPaused )
         {
-            if( isInInventory )
+            if (playerInventory.action.WasPressedThisFrame() || (pauseMenu.action.WasPressedThisFrame() && isInInventory))
             {
-                isInInventory = false;
-                inventory.gameObject.GetComponent<Canvas>().enabled = false;
-                inventory.gameObject.GetComponent<GraphicRaycaster>().enabled = false;
-            }
-            else
-            {
-                isInInventory = true;
-                inventory.gameObject.GetComponent<Canvas>().enabled = true;
-                inventory.gameObject.GetComponent<GraphicRaycaster>().enabled = true;
+                if (isInInventory)
+                {
+                    isInInventory = false;
+                    inventory.gameObject.GetComponent<Canvas>().enabled = false;
+                    inventory.gameObject.GetComponent<GraphicRaycaster>().enabled = false;
+                }
+                else
+                {
+                    isInInventory = true;
+                    inventory.gameObject.GetComponent<Canvas>().enabled = true;
+                    inventory.gameObject.GetComponent<GraphicRaycaster>().enabled = true;
+                }
             }
         }
 
@@ -81,13 +110,13 @@ public class PlayerController : MonoBehaviour
         }
 
         // check for wait or heal first
-        if( gameManager.IsPlayerTurn() && playerWait.action.WasPressedThisFrame() && inPosition && !isInInventory )
+        if( gameManager.IsPlayerTurn() && playerWait.action.WasPressedThisFrame() && inPosition && !isInInventory && !isPaused )
         {
             // player's turn and they want to wait
             // Debug.Log("Player chose to wait; starting enemy turn");
             gameManager.StartEnemyTurn();
         }
-        if( gameManager.IsPlayerTurn() && playerHeal.action.WasPressedThisFrame() && inPosition && canHeal && !isInInventory )
+        else if( gameManager.IsPlayerTurn() && playerHeal.action.WasPressedThisFrame() && inPosition && canHeal && !isInInventory && !isPaused )
         {
             canHeal = false;
             hp = (hp + (int)(healPercent * maxhp)) > maxhp ? maxhp : hp + (int)(healPercent * maxhp);
@@ -101,11 +130,15 @@ public class PlayerController : MonoBehaviour
 
         // if we didn't wait, then check to see if we moved
         Vector2Int moveDirection = Vector2Int.FloorToInt(playerMove.action.ReadValue<Vector2>());
-        if( gameManager.IsPlayerTurn() && moveDirection != Vector2Int.zero && inPosition && !isInInventory )
+        if( gameManager.IsPlayerTurn() && moveDirection != Vector2Int.zero && inPosition && !isInInventory && !isPaused )
         {
             gameManager.WaitForAction();
             Move(moveDirection);
         }
+        //else if(moveDirection != Vector2Int.zero && !gameManager.IsPlayerTurn())
+        //{
+        //    Debug.Log("Registered a move, but it was blocked (not playerTurn).");
+        //}
 
         // regardless of if the logic point moved, the sprite moves towards the logic point
         transform.position = Vector3.MoveTowards(transform.position, logicPoint.position, moveSpeed * Time.deltaTime);
