@@ -1958,7 +1958,7 @@ AudioSource:
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
@@ -2497,7 +2497,9 @@ PrefabInstance:
       value: Inventory
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 3359485810998377925, guid: ff726793a123cc64d8a677b8adcc277c, type: 3}
+    - {fileID: 5609405127084266984, guid: ff726793a123cc64d8a677b8adcc277c, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ff726793a123cc64d8a677b8adcc277c, type: 3}

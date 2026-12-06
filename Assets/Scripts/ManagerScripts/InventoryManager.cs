@@ -56,5 +56,7 @@ public class InventoryManager : MonoBehaviour
         // update the player's current health to match the percentage of the new health
         float playerHealthPercent = player.hp / prevMaxHP;
         player.hp = (int)(playerHealthPercent * player.maxhp);
+
+        player.gameManager.hud.UpdateHealth();
     }
 }

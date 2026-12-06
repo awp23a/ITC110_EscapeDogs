@@ -15,11 +15,47 @@ MonoBehaviour:
   m_GroupName: Rooms
   m_GUID: 6284a27fb1e76a842b142d44035e31bd
   m_SerializeEntries:
+  - m_GUID: 22016331c4d830b4db5602045a92144c
+    m_Address: Assets/Art/UI/Dog_LightGrey.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dogs
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 39177accbb2affe4c85becc071b11693
+    m_Address: Assets/Art/UI/Dog_Black.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dogs
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3c216a80fedcf0a42961a3f18510c34e
+    m_Address: Assets/Art/UI/Dog_Brown.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dogs
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4414afd5a9a8efc4fa4c1c42985d5e0c
+    m_Address: Assets/Art/UI/Dog_DarkGray.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dogs
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 702ed26ddf2907945b169fe7d1e04374
+    m_Address: Assets/Art/UI/Dog_Gray.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dogs
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a659fac8065e07842addfdfc281a3259
     m_Address: Assets/Prefabs/Rooms/NESW_Prefabs/NESW_1.prefab
     m_ReadOnly: 0
     m_SerializedLabels:
     - Rooms
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a9afc9ae974f0c044b100b045a0ef94f
+    m_Address: Assets/Art/UI/Dog_White.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dogs
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 18cdef3282aa9a44081921e7ef17a5c8, type: 2}

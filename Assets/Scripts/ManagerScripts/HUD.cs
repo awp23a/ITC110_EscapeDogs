@@ -21,9 +21,9 @@ public class HUD : MonoBehaviour
         playerHealthNumber.SetText($"{gm.player.maxhp} / {gm.player.maxhp}");
     }
 
-    // Update is called once per frame
-    void Update()
+    public void UpdateHealth()
     {
-        
+        playerHealth.value = gm.player.hp;
+        playerHealthNumber.SetText($"{gm.player.hp} / {gm.player.maxhp}");
     }
 }

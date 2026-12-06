@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: 6284a27fb1e76a842b142d44035e31bd
   m_currentHash:
     serializedVersion: 2
-    Hash: ca7da3571ab7ed1801d5b8319075612a
+    Hash: 00000000000000000000000000000000
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
   m_CatalogRequestsTimeout: 0
@@ -102,6 +102,7 @@ MonoBehaviour:
     m_LabelNames:
     - default
     - Rooms
+    - Dogs
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: b702aa4ea160b1a478b0d1499aa88407, type: 2}

@@ -89,10 +89,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0514d05ffabb81489221f6d3be73f1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryItem
-  im: {fileID: 0}
+  im: {fileID: 1057500891990900166, guid: ff726793a123cc64d8a677b8adcc277c, type: 3}
   buff: 0
   mod: 0
   description: 
+  initialPos: {x: 0, y: 0, z: 0}
   slot: {fileID: 0}
 --- !u!225 &6088050256195433688
 CanvasGroup:

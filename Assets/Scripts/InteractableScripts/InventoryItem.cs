@@ -2,6 +2,8 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using System.Collections;
+using NUnit.Framework;
 
 public enum BuffType
 {
@@ -103,6 +105,11 @@ public class InventoryItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEn
         im.UpdatePlayerValues();
 
         description = $"Provides a {mod * 100f}% {buffType}";
+    }
+
+    public void setSpriteImage(Sprite image)
+    {
+        GetComponent<Image>().sprite = image;
     }
 
     private void OnDestroy()
