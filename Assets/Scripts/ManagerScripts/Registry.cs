@@ -7,7 +7,7 @@ using UnityEngine;
 public class Registry : MonoBehaviour
 {
     public GameManager gameManager;
-    List<IEnemyTurn> enemies = new();   // the list containing all enemies currently in the game
+    public List<IEnemyTurn> enemies = new();   // the list containing all enemies currently in the game
     public List<GameObject> pois = new();
 
     // we know that the bool will be of length 4 always

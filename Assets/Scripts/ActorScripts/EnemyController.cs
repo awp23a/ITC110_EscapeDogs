@@ -21,6 +21,7 @@ public class EnemyController : MonoBehaviour, IEnemyTurn
     public CreatureAnimationManager animManager;
 
     // VARIABLES
+    public GameObject go => gameObject;
     public int DefaultTurnNumber{ get; set; }
     public int TurnDelay{ get; set; }
     public int CurrentDelay{ get; set; }

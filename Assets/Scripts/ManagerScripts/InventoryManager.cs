@@ -63,7 +63,7 @@ public class InventoryManager : MonoBehaviour
         player.skipTurnChance = skipTurnChance; // the player never starts with a chance to skip turn
 
         // update the player's current health to match the percentage of the new health
-        float playerHealthPercent = player.hp / prevMaxHP;
+        float playerHealthPercent = (float)player.hp / prevMaxHP;
         player.hp = (int)(playerHealthPercent * player.maxhp);
 
         player.gameManager.hud.UpdateHealth();
