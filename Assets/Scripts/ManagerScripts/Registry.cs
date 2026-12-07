@@ -12,6 +12,7 @@ public class Registry : MonoBehaviour
 
     // we know that the bool will be of length 4 always
     public Dictionary<Vector2Int, bool[]> rooms = new();
+    public bool bossRoomSpawned = false;
 
     
     // REGISTRATION OF ENEMIES AND POIS

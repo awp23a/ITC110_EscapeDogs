@@ -75,8 +75,15 @@ public class PlayerController : MonoBehaviour
         if( pauseMenu.action.WasPressedThisFrame() && !isInInventory )
         {
             isPaused = !isPaused;
-            pause.gameObject.SetActive(isPaused);
-            options.gameObject.SetActive(false);
+            if( isPaused )
+            {
+                pause.gameObject.GetComponent<Canvas>().enabled = true;
+                pause.gameObject.GetComponent<GraphicRaycaster>().enabled = true;
+            }
+            else
+            {
+                pause.Resume();
+            }
         }
 
         // see if we're trying to call the inventory; if so, toggle it
@@ -159,6 +166,8 @@ public class PlayerController : MonoBehaviour
         Vector3Int targetTile = Vector3Int.FloorToInt(logicPoint.position + new Vector3(move.x, move.y, 0));
         // Debug.Log($"targetTile is {targetTile}; thing on targetTile is {gameManager.gridManager.grid[targetTile].thingOnTile}");
 
+        float skipTurnCheck = Random.Range(0f,1f);
+
         if (gameManager.gridManager.grid.ContainsKey(targetTile))
         {
             // Debug.Log("Inside the condition (BAD)");
@@ -208,7 +217,16 @@ public class PlayerController : MonoBehaviour
 
                     // start the enemies' turns
                     // Debug.Log("Player chose to move; starting enemy turn");
-                    gameManager.StartEnemyTurn();
+
+                    // see if we skip the turn
+                    if( skipTurnCheck < skipTurnChance )
+                    {
+                        gameManager.StartPlayerTurn();
+                    }
+                    else
+                    {
+                        gameManager.StartEnemyTurn();
+                    }
                     break;
                 case Things.Enemy:
                     StartCoroutine(Attack(targetTile));
@@ -229,14 +247,30 @@ public class PlayerController : MonoBehaviour
                             break;
                     }
                     // Debug.Log("Player chose to attack; starting enemy turn");
-                    gameManager.StartEnemyTurn();
+                    
+                    if (skipTurnCheck < skipTurnChance)
+                    {
+                        gameManager.StartPlayerTurn();
+                    }
+                    else
+                    {
+                        gameManager.StartEnemyTurn();
+                    }
                     break;
                 case Things.Interactable:
                     GameObject interactable = gameManager.registry.GetPOIAtPosition(targetTile);
                     IPOI poi = interactable.GetComponent<IPOI>();
                     poi.Interact();
                     // Debug.Log("Player chose to interact; starting enemy turn");
-                    gameManager.StartEnemyTurn();
+                    
+                    if (skipTurnCheck < skipTurnChance)
+                    {
+                        gameManager.StartPlayerTurn();
+                    }
+                    else
+                    {
+                        gameManager.StartEnemyTurn();
+                    }
                     break;
                 default:
                     // something on tile that we can't do anything with, restart the turn to be forgiving

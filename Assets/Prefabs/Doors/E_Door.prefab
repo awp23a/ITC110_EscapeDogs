@@ -104,9 +104,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7a3be2e984d2d34fbb0c393e38dd489, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
-  exits: 
   roomPos: {x: 0, y: 0}
   direction: 1
-  rooms:
-  - {fileID: 3948486835979855046, guid: a659fac8065e07842addfdfc281a3259, type: 3}
+  bossRooms:
+  - {fileID: 2243892322753090180, guid: 22ed654815d721946bdbe41cd900a7d7, type: 3}
+  - {fileID: 4388406560686297778, guid: 23e4b479e8c06f64e8cdf33d1d501be5, type: 3}
+  - {fileID: 3107566754973472088, guid: 85048f2c7ec74df40ad3a129f3c580a6, type: 3}
+  - {fileID: 1548182660843161983, guid: 9a42724f7011c7f4896f912722d3edd0, type: 3}
   doorUpdate: {fileID: 3934197647441886155, guid: c21bcd08618b8a24d9e96aaac8c10c2d, type: 3}
+  earliestBossRoom: 10
+  latestNonBossRooms: 20

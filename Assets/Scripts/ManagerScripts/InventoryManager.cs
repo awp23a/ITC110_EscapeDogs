@@ -1,10 +1,14 @@
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 [DefaultExecutionOrder(-10)]
 public class InventoryManager : MonoBehaviour
 {
     [InspectorLabel("Player Script")]
+
     public PlayerController player;
     public int buffsStored = 0;
 
@@ -25,6 +29,11 @@ public class InventoryManager : MonoBehaviour
     public float critDamageMod;
     public float healPercentMod;
     public float skipTurnChance;
+
+    public InventoryItem selectedDog = null;
+    public UnityEngine.UI.Image inventoryDisplay;
+    public TextMeshProUGUI inventoryDescription;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -58,5 +67,35 @@ public class InventoryManager : MonoBehaviour
         player.hp = (int)(playerHealthPercent * player.maxhp);
 
         player.gameManager.hud.UpdateHealth();
+    }
+
+    // this script is for when a dog is "clicked"
+    public void SelectDog(InventoryItem dog = null)
+    {
+        if( dog != selectedDog && dog != null )
+        {
+            selectedDog = dog;
+            inventoryDisplay.sprite = selectedDog.gameObject.GetComponent<UnityEngine.UI.Image>().sprite;
+            inventoryDisplay.color = Color.white;
+            inventoryDescription.SetText(selectedDog.description);
+        }
+        else
+        {
+            selectedDog = null;
+            inventoryDisplay.sprite = null;
+            inventoryDisplay.color = new Color32(255, 255, 255, 64);
+            inventoryDescription.SetText("Select a dog to view their stats.");
+        }
+    }
+
+    // this script is for the release button
+    public void ReleaseDog()
+    {
+        if( selectedDog != null )
+        {
+            Destroy(selectedDog.gameObject);
+            selectedDog = null;
+            SelectDog();
+        }
     }
 }

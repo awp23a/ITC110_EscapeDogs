@@ -17,7 +17,7 @@ public enum BuffType
 }
 
 [DefaultExecutionOrder(-5)]
-public class InventoryItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler
+public class InventoryItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler, IPointerClickHandler
 {
     public InventoryManager im;
     public BuffType buff;
@@ -179,5 +179,10 @@ public class InventoryItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEn
 
         if (slot == null)
             transform.position = initialPos;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        im.SelectDog(this);
     }
 }

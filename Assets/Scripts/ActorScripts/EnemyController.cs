@@ -9,6 +9,7 @@ public enum EnemyLogic
     tank,       // uses "campGoal" logic to interfere
     brute,      // uses "guardGoal" logic
     blitz,      // uses "predictive" logic
+    boss        // uses "smartMove" logic
 }
 
 [DefaultExecutionOrder(10)]
@@ -110,6 +111,14 @@ public class EnemyController : MonoBehaviour, IEnemyTurn
                 TurnDelay = 0;
                 DefaultTurnNumber = 2;
                 break;
+            case EnemyLogic.boss:
+                maxhp = 2500;
+                hp = maxhp;
+                atk = 50;
+                def = 0.25f;
+                critChance = 0.10f;
+                critMult = 2f;
+                break;
             default:
                 break;
         }
@@ -205,6 +214,10 @@ public class EnemyController : MonoBehaviour, IEnemyTurn
 
                     case EnemyLogic.blitz:
                         plannedMove = movementLogic.PredictiveEnemyMove(GridPosition);
+                        break;
+
+                    case EnemyLogic.boss:
+                        plannedMove = movementLogic.SmartEnemyMove(GridPosition);
                         break;
 
                     default:
