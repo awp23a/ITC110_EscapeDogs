@@ -104,4 +104,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ed5f71d523d9fb4891fc33b50cf74a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawn
-  enemy: {fileID: 3364750144084201027, guid: 65f2234a25b672e4cb733e175056123c, type: 3}
+  enemy: {fileID: 3364750144084201027, guid: 4349a6b3a51957e4b8a52d76dfdeacb8, type: 3}
